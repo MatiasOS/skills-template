@@ -8,6 +8,7 @@ Three systems, one owner per stage. Detailed rules: [docs/workflow.md](docs/work
 
 - **Discovery and specification: Matt Pocock skills** (`mattpocock-skills:*`). An idea that fits one session starts with `grill-with-docs`; a large or greenfield one starts with `wayfinder`. Both end in `to-spec` (the spec issue) and `to-tickets` (the implementation issues). These entry skills, `triage` and `setup-matt-pocock-skills` are user-invoked: the human types `/mattpocock-skills:<name>`, so they are absent from the model's skill list by design.
 - **Implementation: Superpowers** (`superpowers:*`), the only orchestrator. Every implementation issue enters through `superpowers:using-superpowers`, which picks the skills that follow.
+- **Review and merge: `/review-fix-merge`** (project skill, user-invoked). It takes the open PRs an implementation session left, reviews them, fixes the real findings, verifies, and merges the ones that pass its gate. The human types it, alone or under `/loop`.
 - **Engineering principles: Pstack**, through the `engineering-principles` skill. Principles inform the other two stages and never run a stage.
 
 ## Rules
@@ -25,7 +26,7 @@ Three systems, one owner per stage. Detailed rules: [docs/workflow.md](docs/work
 
 - Design docs go to `docs/superpowers/specs/`, plans to `docs/superpowers/plans/`. Both are gitignored working files; never `git add -f` them. A decision worth keeping goes to `docs/adr/` or a comment on the issue.
 - Worktrees: always one per implementation issue, at `.worktrees/issue-<n>-<slug>` on branch `issue-<n>-<slug>`, without asking.
-- Finishing: always push and open a PR whose body has `Closes #<n>`; never merge locally. The work ends at the open PR.
+- Finishing: always push and open a PR whose body has `Closes #<n>`; never merge locally. The work ends at the open PR; merging belongs to `/review-fix-merge` or a human.
 
 ## Sources of truth
 

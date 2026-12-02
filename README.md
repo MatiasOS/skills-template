@@ -38,6 +38,7 @@ flowchart TD
     debug --> review
     review --> verify["verification-before-completion"]
     verify --> finish["finishing-a-development-branch<br/>push, PR with Closes #35;n, stop"]
+    finish --> merge["/review-fix-merge, alone or under /loop<br/>review, fix, verify, merge or report blocked"]
     ep[["engineering-principles<br/>picks and reads principle-*/SKILL.md"]] -.-> grill & way & plan & debug & review & verify
 ```
 
@@ -54,6 +55,7 @@ Discovery produces decisions and work items, never code: decision tickets and th
 | Bug intake | `/mattpocock-skills:triage` | a bug brief labelled `ready-for-agent`, or a request for information |
 | Implementation | `/superpowers:using-superpowers implement #<n>` | plan, worktree, reviewed and verified PR with `Closes #<n>` |
 | A bug in front of you | `/superpowers:using-superpowers` and describe it | systematic debugging, regression test, fix, PR |
+| Review, fix and merge open PRs | `/review-fix-merge [n]`, or `/loop 15m /review-fix-merge` | per PR: a review comment, one round of fix commits on its branch, and a merge or a stated block |
 | Principles, by hand | `/engineering-principles <task>` or `/principle-<name>` | the principles that apply, read in full |
 | Tracker setup changes | `/mattpocock-skills:setup-matt-pocock-skills` | updates `docs/agents/*` and the Agent skills block in CLAUDE.md |
 
@@ -94,6 +96,7 @@ docs/agents/domain.md              where the glossary and ADRs live
 .claude/settings.json              plugins, skill overrides, deny rules, env
 .claude/skills/engineering-principles/   the Pstack router, plus PSTACK-PROVENANCE.md and PSTACK-LICENSE
 .claude/skills/principle-*/        24 Pstack principles, verbatim
+.claude/skills/review-fix-merge/   the review-and-merge stage after the open PR
 scripts/bootstrap-github-labels.sh triage, category and wayfinder labels, idempotent
 .gitignore                         includes docs/superpowers/, .superpowers/, .worktrees/
 ```
@@ -129,3 +132,4 @@ Each item was checked with headless Claude Code sessions on 2026-11-19 unless it
 - **Plans and design docs stay on one machine.** They are gitignored, against Superpowers' default of committing them. Anything worth keeping goes to an ADR or the issue.
 - **`.env` protection covers the root only**: `.env`, `.env.local` and `.env.*.local` reads are denied; nested env files are not.
 - **The full implementation loop has not run on a real issue yet.** Plugin loading, skill blocking, bare-name resolution, principle selection and a dry walkthrough of the rules were tested; a ticket taken all the way to a PR was not.
+- **`/review-fix-merge` is model-invocable**, because `/loop` starts a skill through the model. What keeps it to runs you start is its description and its first paragraph, not the harness. In dry runs on 2026-12-01, a session with its own PR open and a deadline did not invoke it. A real `/loop 15m /review-fix-merge` started from an empty session was not run.
