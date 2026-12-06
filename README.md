@@ -89,7 +89,7 @@ Superpowers also loads `using-superpowers` at the start of every session, so imp
 ```text
 CLAUDE.md                          rules every session loads
 README.md                          this overview
-docs/workflow.md                   detailed rules: vocabulary, readiness, ADR sweep, plan contract, bug flows, blocked skills
+docs/workflow.md                   detailed rules: vocabulary, readiness, ADR sweep, plan contract, gates and hooks, bug flows, blocked skills
 docs/agents/issue-tracker.md       how skills talk to GitHub Issues (from setup-matt-pocock-skills)
 docs/agents/triage-labels.md       triage label vocabulary
 docs/agents/domain.md              where the glossary and ADRs live
@@ -131,6 +131,6 @@ Each item was checked with headless Claude Code sessions on 2026-11-19 unless it
 - **Superpowers is in every session.** Its SessionStart hook loads `using-superpowers` into discovery sessions too. CLAUDE.md keeps brainstorming out of discovery; a test run of `grill-with-docs` went straight to grilling.
 - **Plans and design docs stay on one machine.** They are gitignored, against Superpowers' default of committing them. Anything worth keeping goes to an ADR or the issue.
 - **`.env` protection covers the root only**: `.env`, `.env.local` and `.env.*.local` reads are denied; nested env files are not.
-- **The working rules are prose.** Apart from those `.env` deny rules, nothing in the template enforces a working rule in CLAUDE.md, and none was exercised in a test session. A project adds the check (a commit hook, a lint rule) for a rule that keeps being broken.
+- **The working and writing rules are prose.** Apart from those `.env` deny rules, nothing in the template enforces a rule of those two sections of CLAUDE.md, and none was exercised in a test session. The template ships no gates and no hooks: `docs/workflow.md` says how a project builds them. A project adds the check (a commit hook, a lint rule) for a rule that keeps being broken.
 - **The full implementation loop has not run on a real issue yet.** Plugin loading, skill blocking, bare-name resolution, principle selection and a dry walkthrough of the rules were tested; a ticket taken all the way to a PR was not.
 - **`/review-fix-merge` is model-invocable**, because `/loop` starts a skill through the model. What keeps it to runs you start is its description and its first paragraph, not the harness. In dry runs on 2026-12-01, a session with its own PR open and a deadline did not invoke it. A real `/loop 15m /review-fix-merge` started from an empty session was not run.

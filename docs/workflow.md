@@ -66,6 +66,22 @@ When implementation exposes a gap or a contradiction in the spec, stop and raise
 - **Blocked is a normal outcome.** The skill posts one comment saying what blocks it, and a later `/loop` tick skips that PR until its head, the PR itself (its body, a comment, a review) or the question it links to changes. Naming the PR (`/review-fix-merge <n>`) takes it again regardless, with a new round of fixes.
 - **Merging** uses `gh pr merge --merge --match-head-commit <sha>`, so a push after verification cancels the merge and sends the new commits back to review. Branches are kept: stacked PRs and worktrees still use them. The comment goes up after the merge, with the real outcome.
 
+## Gates and hooks
+
+A gate is a check a change must pass: lint, typecheck, format check, tests. A project that adds gates builds them this way, and its agents treat them this way.
+
+- **One script per gate.** Each gate is a script in the project's manifest. The hooks and CI call that script, so a gate has one definition.
+- **Split by cost.** The fast gates run on every commit (`pre-commit`) and the slow ones on every push (`pre-push`). CI runs them all again, one job per gate, so a red gate shows as its own check on the PR.
+- **Hooks install themselves** with the project's install step. A clone needs no setup.
+- **Hooks only verify.** A hook never writes, formats or stages a file, so it never changes a staged diff. The format gate only checks: when it fails, run the formatter and stage the result.
+- **The commit message is a gate.** `commit-msg` refuses a subject that isn't a Conventional Commit and a message that credits an AI tool. Merge, revert, `fixup!`, `squash!` and release subjects are exempt. When it fires, fix the message.
+- **No push reaches the default branch.** Before any gate, `pre-push` refuses a push that updates the default branch on any remote, whether a fast forward, a force push or a deletion. Every change lands through a PR. The hook guards against mistakes and is no server control.
+- **A gate may be optional locally.** When its tool isn't installed, the hook says so and lets the operation through, because CI runs the gate either way. Report that gate as skipped, never as passed.
+- **CI is the ground truth.** The hooks are a fast local echo of the gates. They can be bypassed; CI gates the merge.
+- **Let the hooks run the gates.** Commit or push, and fix what a hook reports. A run by hand just before repeats it. Run a gate by hand to fix its failure, or to check it ahead of the hook.
+- **Bypassing.** `--no-verify` is acceptable on a commit that changes docs only, where CI still covers the code. Never use it to land code that fails a gate, and never to push to the default branch.
+- **A long `pre-push` needs SSH keepalives.** While the slow gates run, git holds its SSH session open with nothing to send, and the push can hang. Set `ServerAliveInterval 15` for the host in `~/.ssh/config`, or push with `GIT_SSH_COMMAND="ssh -o ServerAliveInterval=15" git push`.
+
 ## Bugs
 
 - **Reported on the tracker**: `mattpocock-skills:triage` turns the report into a bug brief (`ready-for-agent`) or asks for more information. Leave out its AI-disclaimer line (the one quoting its own authorship); the global no-attribution hook rejects it.
