@@ -32,10 +32,17 @@ When a discovery decision touches the domain model, the architecture or product 
 
 Each artifact has one home: the glossary holds definitions and nothing about implementation, ADRs hold decisions, the spec issue holds behaviour, tickets hold units of work. Point at an artifact; don't copy it.
 
+## ADRs govern tickets
+
+An ADR, the spec issue and the tickets say the same thing. Two moments keep it so.
+
+- **After a new or amended ADR, sweep.** Read the spec issue and every open ticket for what the ADR contradicts or settles: names, acceptance criteria, test cases, and any choice a ticket left open that the ADR now makes. Edit each one in the same session, with a comment naming the ADR. The ADR is done when the sweep finds nothing left to change.
+- **Before starting a ticket, check it against the ADRs.** When they disagree and the ADR governs, fix the ticket first. When the conflict is genuinely open, raise it as a question on the spec issue and leave the ticket until the answer is in.
+
 ## Implementation: one issue at a time
 
 1. **Enter** through `superpowers:using-superpowers` with one implementation issue whose blockers are closed.
-2. **Read the context**: the issue (`gh issue view <n>`), its spec issue, the ADRs that touch the area, and `GLOSSARY.md`. Answers already in them are settled; skip re-asking them.
+2. **Read the context**: the issue (`gh issue view <n>`), its spec issue, the ADRs that touch the area, and `GLOSSARY.md`. Answers already in them are settled; skip re-asking them. Where the issue and an ADR disagree, settle it first ([ADRs govern tickets](#adrs-govern-tickets)).
 3. **Design.** If the spec and ADRs settle the design, go to the plan. If a real design choice is still open, run `superpowers:brainstorming` for that gap and get the design doc approved. A trivial change (one task, no design choice, no new interface) goes straight to test-driven-development.
 4. **Plan** with `superpowers:writing-plans`. Before writing it, invoke `engineering-principles`. The plan must have:
    - `**Spec:**` naming the issue, its spec issue, and the design doc if one exists.
@@ -47,7 +54,7 @@ Each artifact has one home: the glossary holds definitions and nothing about imp
 7. **Verify** with `superpowers:verification-before-completion`: fresh evidence that each acceptance criterion holds in the running software.
 8. **Finish** with `superpowers:finishing-a-development-branch`: push, and open a PR with `Closes #<n>`. The work ends at the open PR.
 
-When implementation exposes a gap or a contradiction in the spec, stop and raise it on the spec issue, or record a new ADR. Settle it in discovery terms before continuing.
+When implementation exposes a gap or a contradiction in the spec, stop and raise it on the spec issue, or record a new ADR. Settle it in discovery terms before continuing. A new ADR gets its sweep before the work resumes.
 
 ## Review and merge: after the open PR
 
