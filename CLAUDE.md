@@ -6,9 +6,9 @@
 
 Three systems, one owner per stage. Detailed rules: [docs/workflow.md](docs/workflow.md). Diagram, commands and limitations: [README.md](README.md).
 
-- **Discovery and specification: Matt Pocock skills** (`mattpocock-skills:*`). An idea that fits one session starts with `grill-with-docs`; a large or greenfield one starts with `wayfinder`. Both end in `to-spec` (the spec issue) and `to-tickets` (the implementation issues). These entry skills, `triage` and `setup-matt-pocock-skills` are user-invoked: the human types `/mattpocock-skills:<name>`, so they are absent from the model's skill list by design.
+- **Discovery and specification: Matt Pocock skills** (`mattpocock-skills:*`). An idea that fits one session starts with `grill-with-docs`; a large or greenfield one starts with `wayfinder`. Both end in `to-spec` (the spec issue) and `to-tickets` (the implementation issues). These entry skills, `triage` and `setup-matt-pocock-skills` are invoked by the user: the human types `/mattpocock-skills:<name>`, so they are absent from the model's skill list by design.
 - **Implementation: Superpowers** (`superpowers:*`), the only orchestrator. Every implementation issue enters through `superpowers:using-superpowers`, which picks the skills that follow.
-- **Review and merge: `/review-fix-merge`** (project skill, user-invoked). It takes the open PRs an implementation session left, reviews them, fixes the real findings, verifies, and merges the ones that pass its gate. The human types it, alone or under `/loop`.
+- **Review and merge: `/review-fix-merge`** (project skill, invoked by the user). It takes the open PRs an implementation session left, reviews them, fixes the real findings, verifies, and merges the ones that pass its gate. The human types it, alone or under `/loop`.
 - **Engineering principles: Pstack**, through the `engineering-principles` skill. Principles inform the other two stages and never run a stage.
 
 ## Rules
@@ -21,7 +21,7 @@ Three systems, one owner per stage. Detailed rules: [docs/workflow.md](docs/work
 - A plan's `**Spec:**` line names the ticket and its spec issue (read with `gh issue view <n>`), plus the design doc when brainstorming ran. `## Global Constraints` carries the binding ADR constraints and the principles chosen with `engineering-principles`. Each acceptance criterion maps to a task's test.
 - TDD, debugging and code review run through Superpowers. Matt Pocock's `tdd`, `diagnosing-bugs` and `code-review` still show in the skill list but the model's calls to them are denied here, as are `implement`, `implement-spec` and `ask-matt`.
 - Pstack's `/poteto-mode`, playbooks and agents are not installed; they run only when the user asks for them by name.
-- Bugs: a report on the tracker goes through `mattpocock-skills:triage` first; a bug found during a session goes to `superpowers:systematic-debugging`. When `triage` posts, leave out its AI-disclaimer line (the one quoting its own authorship): the global no-attribution hook blocks it.
+- Bugs: a report on the tracker goes through `mattpocock-skills:triage` first; a bug found during a session goes to `superpowers:systematic-debugging`. When `triage` posts, leave out its AI disclaimer line (the one quoting its own authorship): the global hook against attribution blocks it.
 
 ## Working rules
 
@@ -59,7 +59,7 @@ These rules cover code comments and the docs in this repo. The first also covers
 | Domain terms | `GLOSSARY.md` at the root, created by `domain-modeling` when the first term is resolved |
 | Architectural decisions | `docs/adr/NNNN-<slug>.md` |
 | What to build and why (spec, PRD) | the spec issue on the tracker |
-| Implementation work | ticket issues: sub-issues of the spec, with blocked-by links |
+| Implementation work | ticket issues: sub-issues of the spec, each linked to its blockers |
 | Execution plan | `docs/superpowers/plans/` (local) |
 | Engineering principles | `.claude/skills/principle-*/` (vendored Pstack) |
 

@@ -19,7 +19,7 @@ flowchart TD
     size -- "no: large or greenfield" --> way["/mattpocock-skills:wayfinder<br/>map and decision tickets"]
     way -- map cleared --> spec
     grill --> spec["/mattpocock-skills:to-spec<br/>spec issue, the PRD"]
-    spec --> tickets["/mattpocock-skills:to-tickets<br/>ticket sub-issues, blocked-by, ready-for-agent"]
+    spec --> tickets["/mattpocock-skills:to-tickets<br/>ticket sub-issues, blockers, ready-for-agent"]
     report([Bug reported on the tracker]) --> triage["/mattpocock-skills:triage<br/>bug brief, ready-for-agent"]
     tickets --> sp
     triage --> sp
@@ -48,10 +48,10 @@ Discovery produces decisions and work items, never code: decision tickets and th
 
 | Stage | You type | Produces |
 | --- | --- | --- |
-| Small or well-scoped discovery | `/mattpocock-skills:grill-with-docs <idea>` | answers, `GLOSSARY.md` terms, ADRs in `docs/adr/` |
+| Small or well scoped discovery | `/mattpocock-skills:grill-with-docs <idea>` | answers, `GLOSSARY.md` terms, ADRs in `docs/adr/` |
 | Large or greenfield discovery | `/mattpocock-skills:wayfinder <destination>` | a `wayfinder:map` issue and decision tickets, resolved one per session |
 | Specification | `/mattpocock-skills:to-spec` | the spec issue (PRD) |
-| Implementation issues | `/mattpocock-skills:to-tickets` | ticket sub-issues with acceptance criteria and blocked-by links |
+| Implementation issues | `/mattpocock-skills:to-tickets` | ticket sub-issues with acceptance criteria and links to their blockers |
 | Bug intake | `/mattpocock-skills:triage` | a bug brief labelled `ready-for-agent`, or a request for information |
 | Implementation | `/superpowers:using-superpowers implement #<n>` | plan, worktree, reviewed and verified PR with `Closes #<n>` |
 | A bug in front of you | `/superpowers:using-superpowers` and describe it | systematic debugging, regression test, fix, PR |
@@ -63,11 +63,11 @@ Superpowers also loads `using-superpowers` at the start of every session, so imp
 
 ## Example: a feature from idea to PR
 
-1. `/mattpocock-skills:grill-with-docs Visitors should be able to subscribe to our newsletter.` The grilling settles that a **Subscriber** is not a **Contact** and that signups need double opt-in. Both terms land in `GLOSSARY.md`; the choice of email provider, hard to reverse, becomes `docs/adr/0001-newsletter-provider.md`.
+1. `/mattpocock-skills:grill-with-docs Visitors should be able to subscribe to our newsletter.` The grilling settles that a **Subscriber** is not a **Contact** and that signups need confirming by email. Both terms land in `GLOSSARY.md`; the choice of email provider, hard to reverse, becomes `docs/adr/0001-newsletter-provider.md`.
 2. `/mattpocock-skills:to-spec` publishes spec issue #10, "Newsletter signup".
 3. `/mattpocock-skills:to-tickets` splits it into #11 "Signup form and endpoint" and #12 "Confirmation email" (blocked by #11), both sub-issues of #10.
 4. In a new session, `/superpowers:using-superpowers implement #11`. Superpowers reads #11, #10, ADR-0001 and the glossary. The design is settled, so it skips brainstorming and writes the plan. `engineering-principles` adds boundary-discipline (untrusted email input), make-operations-idempotent (double submits) and test-behavior-not-implementation to its Global Constraints.
-5. In `.worktrees/issue-11-signup-form`, subagents build the tasks test-first. Code review and verification follow, then a pushed branch and a PR with `Closes #11`. Merging is yours; once #11 closes, #12 is unblocked.
+5. In `.worktrees/issue-11-signup-form`, subagents build the tasks test first. Code review and verification follow, then a pushed branch and a PR with `Closes #11`. Merging is yours; once #11 closes, #12 is unblocked.
 
 ## Starting a new project from this template
 
@@ -96,7 +96,7 @@ docs/agents/domain.md              where the glossary and ADRs live
 .claude/settings.json              plugins, skill overrides, deny rules, env
 .claude/skills/engineering-principles/   the Pstack router, plus PSTACK-PROVENANCE.md and PSTACK-LICENSE
 .claude/skills/principle-*/        24 Pstack principles, verbatim
-.claude/skills/review-fix-merge/   the review-and-merge stage after the open PR
+.claude/skills/review-fix-merge/   the review and merge stage after the open PR
 scripts/bootstrap-github-labels.sh triage, category and wayfinder labels, idempotent
 .gitignore                         includes docs/superpowers/, .superpowers/, .worktrees/
 ```
@@ -113,7 +113,7 @@ Checked on 2026-11-19 with Claude Code 2.1.293.
 | Matt Pocock skills | 1.3.1, `mattpocock/skills@49dd158`, from `claude-plugins-official` | plugin, project scope | installed and loading |
 | Pstack principles | 0.15.44, `cursor/plugins@50b3a32` | 24 files vendored verbatim | present, `diff`-checked against upstream |
 | `engineering-principles` | this repository | project skill | loading; picks and reads principles by path |
-| `gh` | 2.94 or later (sub-issues, blocked-by) | system | needed by the tracker skills |
+| `gh` | 2.94 or later (sub-issues, issue dependencies) | system | needed by the tracker skills |
 
 Nothing required is missing. Two steps stay manual on every new clone: the plugin installs and the label script. Pstack's orchestration (`/poteto-mode`, its playbooks and agents) is left out on purpose.
 
@@ -124,13 +124,13 @@ Updates: the official marketplace keeps both plugins updated by default. The Pst
 Each item was checked with headless Claude Code sessions on 2026-11-19 unless it says otherwise.
 
 - **Deny rules bind the model, not you.** The model's calls to `mattpocock-skills:tdd`, `:diagnosing-bugs`, `:code-review`, `:implement`, `:implement-spec` and `:ask-matt` are denied, with or without arguments. The first three still appear in the model's skill list. Typing `/mattpocock-skills:<name>` yourself still runs any of them, and no setting blocks a single skill of an enabled plugin.
-- **One install method per machine.** Matt Pocock recommends either the plugin or skills.sh. If you also have his skills from skills.sh in `~/.claude/skills`, this project turns those copies off (`skillOverrides`), so each skill shows once, under its plugin name. Bare-name calls inside his skills, such as `grill-with-docs` loading `grilling`, resolve to the plugin copies. Your other repositories keep using the skills.sh copies.
-- **Discovery skills are user-invoked.** `grill-with-docs`, `wayfinder`, `to-spec`, `to-tickets`, `triage` and `setup-matt-pocock-skills` never appear in the model's skill list; you start them.
-- **`triage` posts an AI-disclaimer line** that a global no-attribution commit hook rejects. CLAUDE.md tells it to leave the line out. Untested against a live tracker.
+- **One install method per machine.** Matt Pocock recommends either the plugin or skills.sh. If you also have his skills from skills.sh in `~/.claude/skills`, this project turns those copies off (`skillOverrides`), so each skill shows once, under its plugin name. Calls by bare name inside his skills, such as `grill-with-docs` loading `grilling`, resolve to the plugin copies. Your other repositories keep using the skills.sh copies.
+- **You start the discovery skills.** `grill-with-docs`, `wayfinder`, `to-spec`, `to-tickets`, `triage` and `setup-matt-pocock-skills` never appear in the model's skill list; you start them.
+- **`triage` posts an AI disclaimer line** that a global commit hook against attribution rejects. CLAUDE.md tells it to leave the line out. Untested against a live tracker.
 - **`to-spec` labels the spec issue `ready-for-agent`**, the same label as the tickets. CLAUDE.md's definition of an implementation issue (a ticket or a bug brief, never the spec) keeps Superpowers off the spec.
 - **Superpowers is in every session.** Its SessionStart hook loads `using-superpowers` into discovery sessions too. CLAUDE.md keeps brainstorming out of discovery; a test run of `grill-with-docs` went straight to grilling.
 - **Plans and design docs stay on one machine.** They are gitignored, against Superpowers' default of committing them. Anything worth keeping goes to an ADR or the issue.
 - **`.env` protection covers the root only**: `.env`, `.env.local` and `.env.*.local` reads are denied; nested env files are not.
 - **The working and writing rules are prose.** Apart from those `.env` deny rules, nothing in the template enforces a rule of those two sections of CLAUDE.md, and none was exercised in a test session. The template ships no gates and no hooks: `docs/workflow.md` says how a project builds them. A project adds the check (a commit hook, a lint rule) for a rule that keeps being broken.
-- **The full implementation loop has not run on a real issue yet.** Plugin loading, skill blocking, bare-name resolution, principle selection and a dry walkthrough of the rules were tested; a ticket taken all the way to a PR was not.
-- **`/review-fix-merge` is model-invocable**, because `/loop` starts a skill through the model. What keeps it to runs you start is its description and its first paragraph, not the harness. In dry runs on 2026-12-01, a session with its own PR open and a deadline did not invoke it. A real `/loop 15m /review-fix-merge` started from an empty session was not run.
+- **The full implementation loop has not run on a real issue yet.** Plugin loading, skill blocking, resolution of bare names, principle selection and a dry walkthrough of the rules were tested; a ticket taken all the way to a PR was not.
+- **The model can invoke `/review-fix-merge`**, because `/loop` starts a skill through the model. What keeps it to runs you start is its description and its first paragraph, not the harness. In dry runs on 2026-12-01, a session with its own PR open and a deadline did not invoke it. A real `/loop 15m /review-fix-merge` started from an empty session was not run.
