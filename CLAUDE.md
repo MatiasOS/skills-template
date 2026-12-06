@@ -38,7 +38,7 @@ These hold in every session, whatever the stage.
 These rules cover code comments and the docs in this repo. The first also covers commit messages, PRs and issues.
 
 - **Words, not emoji.** Write the word (`yes`, `pending`, `blocked`, `Warning:`), and use `- [x]` for a checklist. A check mark, a cross or a coloured circle standing in for a word counts as emoji. Typographic and mathematical symbols such as `·`, `≤` and `…` are fine.
-- **No hyphen joins words.** A compound adjective is written without one (`server side`, `end to end`). Where that reads badly (`non zero`), rewrite the phrase (`is not zero`). Identifiers and names keep theirs: `pre-commit`, `ready-for-agent`, `sub-issue`, dates.
+- **No hyphen joins words.** A compound adjective is written without one (`server side`, `end to end`). Where that reads badly (`non zero`), rewrite the phrase (`is not zero`). Identifiers and names keep theirs (`pre-commit`, `ready-for-agent`, `sub-issue`, dates), and so does every term `GLOSSARY.md` defines.
 - **No em dash.** Use a period, a colon or a comma. A table cell with no value reads `n/a`.
 - **A quantity carries its unit, in one wording.** Write an amount with its unit or scale, and in the same words everywhere: `at the 1e18 scale`, never also `18 decimals`. When the unit is a domain term, `GLOSSARY.md` fixes the wording.
 - **Comments cite ADRs, and ADRs cite sources.** A code comment states the property it protects or cites an ADR, never the source behind it. The ADR is where a reader traces a decision, so the spec issue, a research note or an outside document is cited there and in the guides. Tickets, plans, sprints and spec stories stay out of code: they close and move, and the code stays.
